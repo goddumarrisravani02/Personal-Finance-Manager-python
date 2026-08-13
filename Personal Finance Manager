@@ -1,0 +1,174 @@
+import csv
+import os
+from datetime import datetime
+
+FILE = "finance.csv"
+
+def initialize():
+
+    if not os.path.exists(FILE):
+
+        with open(
+            FILE,
+            "w",
+            newline=""
+        ) as file:
+
+            writer = csv.writer(file)
+
+            writer.writerow([
+                "Date",
+                "Type",
+                "Category",
+                "Description",
+                "Amount"
+            ])
+
+def add_transaction():
+
+    transaction_type = input(
+        "Income or Expense: "
+    ).capitalize()
+
+    if transaction_type not in [
+        "Income",
+        "Expense"
+    ]:
+
+        print("Invalid type!")
+        return
+
+    category = input(
+        "Enter category: "
+    )
+
+    description = input(
+        "Enter description: "
+    )
+
+    amount = float(
+        input("Enter amount: ")
+    )
+
+    date = datetime.now().strftime(
+        "%Y-%m-%d"
+    )
+
+    with open(
+        FILE,
+        "a",
+        newline=""
+    ) as file:
+
+        writer = csv.writer(file)
+
+        writer.writerow([
+            date,
+            transaction_type,
+            category,
+            description,
+            amount
+        ])
+
+    print(
+        "Transaction added!"
+    )
+
+def summary():
+
+    income = 0
+    expense = 0
+
+    with open(
+        FILE,
+        "r"
+    ) as file:
+
+        reader = csv.DictReader(file)
+
+        for row in reader:
+
+            amount = float(
+                row["Amount"]
+            )
+
+            if row["Type"] == "Income":
+
+                income += amount
+
+            else:
+
+                expense += amount
+
+    balance = income - expense
+
+    print("\n========== SUMMARY ==========")
+
+    print(
+        "Total Income : ₹",
+        round(income, 2)
+    )
+
+    print(
+        "Total Expense: ₹",
+        round(expense, 2)
+    )
+
+    print(
+        "Balance      : ₹",
+        round(balance, 2)
+    )
+
+def show_transactions():
+
+    with open(
+        FILE,
+        "r"
+    ) as file:
+
+        reader = csv.reader(file)
+
+        print("\nTransaction History")
+
+        for row in reader:
+
+            print(
+                " | ".join(row)
+            )
+
+def main():
+
+    initialize()
+
+    while True:
+
+        print("\n==============================")
+        print("      PERSONAL FINANCE")
+        print("==============================")
+
+        print("1. Add Transaction")
+        print("2. View Transactions")
+        print("3. View Summary")
+        print("4. Exit")
+
+        choice = input(
+            "Enter choice: "
+        )
+
+        if choice == "1":
+            add_transaction()
+
+        elif choice == "2":
+            show_transactions()
+
+        elif choice == "3":
+            summary()
+
+        elif choice == "4":
+            print("Thank you!")
+            break
+
+        else:
+            print("Invalid choice!")
+
+main()
